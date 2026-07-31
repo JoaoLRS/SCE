@@ -4,7 +4,7 @@ Aplicação web para consulta de dados eleitorais do estado de Pernambuco, com m
 
 ## Tecnologias
 
-- **Backend**: Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA
+- **Backend**: Java 25, Spring Boot 3.5, Spring Security, Spring Data JPA
 - **Frontend**: Vue.js 3, Bootstrap 5, Leaflet.js
 - **Banco de Dados**: PostgreSQL 16
 - **Infraestrutura**: Docker, Docker Compose
