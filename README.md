@@ -1,6 +1,6 @@
 # SCE — Sistema de Consulta Eleitoral (Pernambuco)
 
-[![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://www.oracle.com/java/)
+[![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![Vue.js](https://img.shields.io/badge/Vue.js-3-4fc08d.svg)](https://vuejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-5-646cff.svg)](https://vitejs.dev/)
@@ -16,7 +16,7 @@ O sistema é construído sobre uma arquitetura modular de primeiro nível, facil
 
 ```text
 SCE/
-├── backend/            ← Módulo Backend (API REST Spring Boot, Java 21 LTS, Gradle)
+├── backend/            ← Módulo Backend (API REST Spring Boot, Java 25, Gradle)
 ├── frontend/           ← Módulo Frontend (Interface SPA Vue.js 3 + Vite, Bootstrap 5, Leaflet)
 ├── docker-compose.yml  ← Orquestrador dos Módulos (db + backend + frontend)
 ├── .env                ← Configurações de ambiente para banco de dados e containers
@@ -31,7 +31,7 @@ SCE/
 ## 🛠️ Tecnologias Utilizadas
 
 ### Módulo Backend (`backend/`)
-- **Linguagem**: Java 21 LTS
+- **Linguagem**: Java 25
 - **Framework**: Spring Boot 3.5
 - **Segurança**: Spring Security (Sessão & Hash BCrypt)
 - **Persistência**: Spring Data JPA & PostgreSQL 16

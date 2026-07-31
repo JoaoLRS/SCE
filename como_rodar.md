@@ -21,7 +21,7 @@ O projeto é organizado com arquitetura modular de primeiro nível:
 
 ```text
 SCE/
-├── backend/            ← Módulo Backend (API REST Spring Boot + Gradle, Java 21)
+├── backend/            ← Módulo Backend (API REST Spring Boot + Gradle, Java 25)
 ├── frontend/           ← Módulo Frontend (SPA Vue.js 3 + Vite)
 ├── docker-compose.yml  ← Orquestrador dos Módulos
 ├── .env                ← Variáveis de ambiente padrão do banco e serviços
