@@ -5,9 +5,15 @@ import sce.usuario.UsuarioService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -32,7 +38,14 @@ public class AuthController {
             return ResponseEntity.status(401).body("Senha incorreta.");
         }
 
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                usuario.getCpf(), null, List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRole()))
+        );
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        securityContext.setAuthentication(auth);
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, securityContext);
         session.setAttribute("usuario", usuario.getId());
+
         return ResponseEntity.ok(new AuthResponse(
                 usuario.getId(), usuario.getCpf(), usuario.getNome(),
                 usuario.getEmail(), usuario.getEstado(), usuario.getRole()
@@ -41,6 +54,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpSession session) {
+        SecurityContextHolder.clearContext();
         session.invalidate();
         return ResponseEntity.ok("Logout realizado com sucesso.");
     }
