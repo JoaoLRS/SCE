@@ -1,4 +1,17 @@
 package sce.usuario;
 
-public record UsuarioDto(String cpf, String nome, String email, String senha, String estado, String role) {
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class UsuarioDto {
+    private String cpf;
+    private String nome;
+    private String email;
+    private String senha;
+    private String estado;
+    private String role;
 }

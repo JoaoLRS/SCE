@@ -32,12 +32,12 @@ public class UsuarioService {
     @Transactional
     public Usuario salvar(UsuarioDto dto) {
         Usuario usuario = new Usuario();
-        usuario.setCpf(dto.cpf());
-        usuario.setNome(dto.nome());
-        usuario.setEmail(dto.email());
-        usuario.setSenha(passwordEncoder.encode(dto.senha()));
-        usuario.setEstado(dto.estado());
-        usuario.setRole(dto.role() != null ? dto.role() : "USER");
+        usuario.setCpf(dto.getCpf());
+        usuario.setNome(dto.getNome());
+        usuario.setEmail(dto.getEmail());
+        usuario.setSenha(passwordEncoder.encode(dto.getSenha()));
+        usuario.setEstado(dto.getEstado());
+        usuario.setRole(dto.getRole() != null ? dto.getRole() : "USER");
         return usuarioRepository.save(usuario);
     }
 
@@ -45,12 +45,12 @@ public class UsuarioService {
     public Usuario atualizar(Long id, UsuarioDto dto) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado: " + id));
-        usuario.setNome(dto.nome());
-        usuario.setEmail(dto.email());
-        usuario.setEstado(dto.estado());
-        usuario.setRole(dto.role() != null ? dto.role() : usuario.getRole());
-        if (dto.senha() != null && !dto.senha().isEmpty()) {
-            usuario.setSenha(passwordEncoder.encode(dto.senha()));
+        usuario.setNome(dto.getNome());
+        usuario.setEmail(dto.getEmail());
+        usuario.setEstado(dto.getEstado());
+        usuario.setRole(dto.getRole() != null ? dto.getRole() : usuario.getRole());
+        if (dto.getSenha() != null && !dto.getSenha().isEmpty()) {
+            usuario.setSenha(passwordEncoder.encode(dto.getSenha()));
         }
         return usuarioRepository.save(usuario);
     }

@@ -22,13 +22,13 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request, HttpSession session) {
-        Optional<Usuario> usuarioOpt = usuarioService.buscarPorCpf(request.cpf());
+        Optional<Usuario> usuarioOpt = usuarioService.buscarPorCpf(request.getCpf());
         if (usuarioOpt.isEmpty()) {
             return ResponseEntity.status(401).body("CPF não encontrado.");
         }
 
         Usuario usuario = usuarioOpt.get();
-        if (!passwordEncoder.matches(request.senha(), usuario.getSenha())) {
+        if (!passwordEncoder.matches(request.getSenha(), usuario.getSenha())) {
             return ResponseEntity.status(401).body("Senha incorreta.");
         }
 

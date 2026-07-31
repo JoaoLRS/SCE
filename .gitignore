@@ -5,11 +5,14 @@
 *.env.local
 
 # ============================================
-# IDEs
+# IDEs (Manter configurações de módulos no Git)
 # ============================================
-.idea/
+.idea/*
+!.idea/modules.xml
+!.idea/vcs.xml
+!.idea/misc.xml
+!.idea/modules/
 .vscode/
-*.iml
 *.iws
 *.ipr
 .project
