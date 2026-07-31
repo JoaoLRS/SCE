@@ -1,11 +1,11 @@
-# Build
-FROM gradle:8-jdk21 AS build
+# Build com JDK 25
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /app
 COPY . .
-RUN gradle bootJar --no-daemon
+RUN ./gradlew bootJar --no-daemon
 
-# Runtime
-FROM eclipse-temurin:21-jre
+# Runtime com JRE 25
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar
 EXPOSE 8080
