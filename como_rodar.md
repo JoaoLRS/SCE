@@ -13,6 +13,12 @@ git clone https://github.com/JoaoLRS/SCE.git
 cd SCE
 ```
 
+*(Opcional)* Copie o arquivo de variáveis de ambiente de exemplo:
+```bash
+cp .env.example .env
+cp frontend/.env.example frontend/.env
+```
+
 ---
 
 ## 🧱 2. Estrutura Modular e Reconhecimento Automático na IDE
