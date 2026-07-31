@@ -21,8 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStreamReader;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Transactional
@@ -45,7 +44,7 @@ public class ImportacaoService {
     @Autowired
     private LocalVotacaoRepository localVotacaoRepo;
 
-    // Importar polos-sedes.csv (lógica igual ao CEPE)
+    // Importar polos-sedes.csv
     public void importarPolos(MultipartFile file) {
         try (CSVReader reader = new CSVReader(new InputStreamReader(file.getInputStream()))) {
             String[] linha;
@@ -64,15 +63,15 @@ public class ImportacaoService {
                             m.setCodTse(codMunicipioSede);
                             return municipioRepo.save(m);
                         });
+                municipio.setNumeroPolo(numeroPolo);
+                municipioRepo.save(municipio);
 
                 Polo polo = poloRepo.findById(numeroPolo)
                         .orElseGet(() -> {
                             Polo p = new Polo();
                             p.setNumero(numeroPolo);
-                            p.setMunicipioSede(municipio);
-                            return poloRepo.save(p);
+                            return p;
                         });
-
                 polo.setMunicipioSede(municipio);
                 poloRepo.save(polo);
             }
@@ -83,7 +82,7 @@ public class ImportacaoService {
         }
     }
 
-    // Importar zonas-sedes.csv (lógica igual ao CEPE)
+    // Importar zonas-sedes.csv
     public void importarZonasSedes(MultipartFile file) {
         try (CSVReader reader = new CSVReader(new InputStreamReader(file.getInputStream()))) {
             String[] linha;
@@ -107,11 +106,12 @@ public class ImportacaoService {
                         .orElseGet(() -> {
                             Zona z = new Zona();
                             z.setNumero(numeroZona);
-                            z.setMunicipioSede(municipio);
-                            return zonaRepo.save(z);
+                            return z;
                         });
-
                 zona.setMunicipioSede(municipio);
+                if (!zona.getMunicipios().contains(municipio)) {
+                    zona.getMunicipios().add(municipio);
+                }
                 zonaRepo.save(zona);
             }
             log.info("Importação de zonas-sedes concluída com sucesso!");
@@ -121,7 +121,7 @@ public class ImportacaoService {
         }
     }
 
-    // Importar secoes.csv (lógica igual ao CEPE)
+    // Importar secoes.csv
     public void importarSecoes(MultipartFile file) {
         try (CSVReader reader = new CSVReader(new InputStreamReader(file.getInputStream()))) {
             String[] linha;
@@ -132,7 +132,7 @@ public class ImportacaoService {
                 if (linha.length < 5) continue;
 
                 Integer codMunicipio = Integer.parseInt(linha[0].trim());
-                String nomeMunicipio = linha[1].trim();
+                String nomeMunicipio = linha[1].trim().toUpperCase();
                 Integer numeroSecao = Integer.parseInt(linha[2].trim());
                 Integer numeroZona = Integer.parseInt(linha[3].trim());
                 Integer numeroPolo = Integer.parseInt(linha[4].trim());
@@ -141,36 +141,38 @@ public class ImportacaoService {
                         .orElseGet(() -> {
                             Municipio m = new Municipio();
                             m.setCodTse(codMunicipio);
-                            m.setNome(nomeMunicipio);
-                            m.setNumeroPolo(numeroPolo);
-                            return municipioRepo.save(m);
+                            return m;
                         });
+                municipio.setNome(nomeMunicipio);
+                municipio.setNumeroPolo(numeroPolo);
 
                 Polo polo = poloRepo.findById(numeroPolo)
                         .orElseGet(() -> {
                             Polo p = new Polo();
                             p.setNumero(numeroPolo);
-                            p.setMunicipioSede(municipio);
-                            return poloRepo.save(p);
+                            return p;
                         });
-
-                if (municipio.getPolo() == null) {
-                    municipio.setPolo(polo);
-                    municipioRepo.save(municipio);
+                if (polo.getMunicipioSede() == null) {
+                    polo.setMunicipioSede(municipio);
                 }
+                polo = poloRepo.save(polo);
+
+                municipio.setPolo(polo);
+                municipio = municipioRepo.save(municipio);
 
                 Zona zona = zonaRepo.findById(numeroZona)
                         .orElseGet(() -> {
                             Zona z = new Zona();
                             z.setNumero(numeroZona);
-                            z.setMunicipioSede(municipio);
-                            return zonaRepo.save(z);
+                            return z;
                         });
-
+                if (zona.getMunicipioSede() == null) {
+                    zona.setMunicipioSede(municipio);
+                }
                 if (!zona.getMunicipios().contains(municipio)) {
                     zona.getMunicipios().add(municipio);
-                    zonaRepo.save(zona);
                 }
+                zona = zonaRepo.save(zona);
 
                 Secao secao = new Secao();
                 secao.setNumero(numeroSecao);
@@ -186,15 +188,33 @@ public class ImportacaoService {
         }
     }
 
-    // Importar locaisJSON.json (lógica nova do SCE)
+    // Importar locaisJSON.json (Otimizado com cache em memória para velocidade extrema)
     @SuppressWarnings("unchecked")
     public void importarLocais(MultipartFile file) {
         try {
             ObjectMapper mapper = new ObjectMapper();
             List<Map<String, Object>> municipios = mapper.readValue(file.getInputStream(), new TypeReference<>() {});
 
+            // Pre-carregar todas as secoes em um HashMap para busca O(1) ultrarrápida
+            List<Secao> todasSecoes = secaoRepo.findAll();
+            Map<String, Secao> secaoMapCache = new HashMap<>();
+            for (Secao s : todasSecoes) {
+                if (s.getZona() != null && s.getNumero() != null) {
+                    String key = s.getZona().getNumero() + "_" + s.getNumero();
+                    secaoMapCache.put(key, s);
+                }
+            }
+
+            List<Secao> secoesParaAtualizar = new ArrayList<>();
+
             for (Map<String, Object> mun : municipios) {
                 String nomeMunicipio = (String) mun.get("nome");
+                if (nomeMunicipio == null) continue;
+                String nomeUpper = nomeMunicipio.trim().toUpperCase();
+
+                Municipio municipio = municipioRepo.findByNomeIgnoreCase(nomeUpper)
+                        .orElseGet(() -> municipioRepo.findByNomeContainingIgnoreCase(nomeUpper).stream().findFirst().orElse(null));
+
                 List<Map<String, Object>> zonas = (List<Map<String, Object>>) mun.get("zonas");
                 if (zonas == null) continue;
 
@@ -202,7 +222,10 @@ public class ImportacaoService {
                     Integer numeroZona = (Integer) zonaMap.get("numero");
                     Zona zona = zonaRepo.findById(numeroZona).orElse(null);
 
-                    Municipio municipio = municipioRepo.findByNome(nomeMunicipio.toUpperCase()).orElse(null);
+                    if (zona != null && zona.getMunicipioSede() == null && municipio != null) {
+                        zona.setMunicipioSede(municipio);
+                        zonaRepo.save(zona);
+                    }
 
                     List<Map<String, Object>> bairros = (List<Map<String, Object>>) zonaMap.get("bairros");
                     if (bairros == null) continue;
@@ -230,20 +253,19 @@ public class ImportacaoService {
                             LocalVotacao localSalvo = localVotacaoRepo.save(local);
 
                             List<Map<String, Object>> secoes = (List<Map<String, Object>>) localMap.get("secoes");
-                            if (secoes != null) {
+                            if (secoes != null && zona != null) {
                                 for (Map<String, Object> secaoMap : secoes) {
                                     String numStr = String.valueOf(secaoMap.get("numero"));
                                     Integer numSecao = Integer.parseInt(numStr);
                                     Object aptosObj = secaoMap.get("aptos");
                                     Integer aptos = aptosObj instanceof Number ? ((Number) aptosObj).intValue() : 0;
 
-                                    if (municipio != null) {
-                                        secaoRepo.findByNumeroAndMunicipio(numSecao, municipio)
-                                                .ifPresent(secao -> {
-                                                    secao.setLocalVotacao(localSalvo);
-                                                    secao.setAptos(aptos);
-                                                    secaoRepo.save(secao);
-                                                });
+                                    String cacheKey = zona.getNumero() + "_" + numSecao;
+                                    Secao secaoTarget = secaoMapCache.get(cacheKey);
+                                    if (secaoTarget != null) {
+                                        secaoTarget.setLocalVotacao(localSalvo);
+                                        secaoTarget.setAptos(aptos);
+                                        secoesParaAtualizar.add(secaoTarget);
                                     }
                                 }
                             }
@@ -251,7 +273,12 @@ public class ImportacaoService {
                     }
                 }
             }
-            log.info("Importação de locais de votação concluída com sucesso!");
+
+            if (!secoesParaAtualizar.isEmpty()) {
+                secaoRepo.saveAll(secoesParaAtualizar);
+            }
+
+            log.info("Importação de locais de votação concluída com sucesso! Total seções atualizadas: {}", secoesParaAtualizar.size());
         } catch (Exception e) {
             log.error("Erro importando locais", e);
             throw new RuntimeException("Erro importando locais: " + e.getMessage(), e);

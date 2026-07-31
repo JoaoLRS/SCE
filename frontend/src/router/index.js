@@ -2,6 +2,10 @@ import { createRouter, createWebHistory } from 'vue-router'
 import authService from '../services/authService'
 import LoginView from '../views/LoginView.vue'
 import HomeView from '../views/HomeView.vue'
+import MunicipiosView from '../views/MunicipiosView.vue'
+import PolosView from '../views/PolosView.vue'
+import ZonasView from '../views/ZonasView.vue'
+import SecoesView from '../views/SecoesView.vue'
 import AdminView from '../views/AdminView.vue'
 import UsuariosView from '../views/UsuariosView.vue'
 import ImportacaoView from '../views/ImportacaoView.vue'
@@ -17,6 +21,30 @@ const routes = [
     path: '/',
     name: 'Home',
     component: HomeView,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/municipios',
+    name: 'Municipios',
+    component: MunicipiosView,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/polos',
+    name: 'Polos',
+    component: PolosView,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/zonas',
+    name: 'Zonas',
+    component: ZonasView,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/secoes',
+    name: 'Secoes',
+    component: SecoesView,
     meta: { requiresAuth: true }
   },
   {

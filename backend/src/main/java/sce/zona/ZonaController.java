@@ -1,8 +1,6 @@
 package sce.zona;
 
-import sce.local.LocalVotacao;
 import sce.local.LocalVotacaoResponse;
-import sce.municipio.Municipio;
 import sce.municipio.MunicipioResponse;
 import sce.secao.SecaoResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,14 +21,14 @@ public class ZonaController {
     @GetMapping
     public List<ZonaResponse> listar() {
         return zonaService.listarTodas().stream()
-                .map(z -> new ZonaResponse(z.getNumero(), z.getMunicipioSede() != null ? z.getMunicipioSede().getNome() : null))
+                .map(this::toResponse)
                 .toList();
     }
 
     @GetMapping("/{numero}")
     public ZonaResponse buscar(@PathVariable Integer numero) {
         Optional<Zona> zOpt = zonaService.buscarPorNumero(numero);
-        return zOpt.map(z -> new ZonaResponse(z.getNumero(), z.getMunicipioSede() != null ? z.getMunicipioSede().getNome() : null)).orElse(null);
+        return zOpt.map(this::toResponse).orElse(null);
     }
 
     @GetMapping("/{numero}/municipios")
@@ -61,5 +59,19 @@ public class ZonaController {
                         l.getSecoes() != null ? l.getSecoes().size() : 0,
                         l.getSecoes() != null ? l.getSecoes().stream().mapToInt(s -> s.getAptos() != null ? s.getAptos() : 0).sum() : 0))
                 .toList();
+    }
+
+    private ZonaResponse toResponse(Zona z) {
+        String sedeNome = null;
+        if (z.getMunicipioSede() != null && z.getMunicipioSede().getNome() != null) {
+            sedeNome = z.getMunicipioSede().getNome();
+        } else if (z.getMunicipios() != null && !z.getMunicipios().isEmpty()) {
+            sedeNome = z.getMunicipios().stream()
+                    .filter(m -> m.getNome() != null)
+                    .map(m -> m.getNome())
+                    .findFirst()
+                    .orElse(null);
+        }
+        return new ZonaResponse(z.getNumero(), sedeNome);
     }
 }

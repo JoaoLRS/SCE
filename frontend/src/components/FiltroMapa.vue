@@ -8,29 +8,29 @@
       <form @submit.prevent="aplicarFiltros">
         <!-- Estado -->
         <div class="mb-3">
-          <label class="form-label small fw-semibold">Estado</label>
-          <select v-model="filtros.estado" class="form-select form-select-sm" disabled>
+          <label class="form-label small fw-semibold text-secondary">Estado</label>
+          <select v-model="filtros.estado" class="form-select form-select-sm bg-light" disabled>
             <option value="PE">Pernambuco (PE)</option>
           </select>
         </div>
 
         <!-- Tipo de Pesquisa -->
         <div class="mb-3">
-          <label class="form-label small fw-semibold">Tipo de Pesquisa</label>
-          <select v-model="filtros.tipo" class="form-select form-select-sm">
-            <option value="LOCAIS">Locais de Votação</option>
-            <option value="POLOS">Polos-Sede</option>
-            <option value="ZONAS">Zonas Eleitorais</option>
-            <option value="SECOES">Seções Eleitorais</option>
+          <label class="form-label small fw-semibold text-secondary">Tipo de Pesquisa</label>
+          <select v-model="filtros.tipo" @change="aplicarFiltros" class="form-select form-select-sm fw-semibold">
+            <option value="LOCAIS">📍 Locais de Votação</option>
+            <option value="POLOS">🏛️ Polos-Sede</option>
+            <option value="ZONAS">🗳️ Zonas Eleitorais</option>
+            <option value="SECOES">📋 Seções Eleitorais</option>
           </select>
         </div>
 
         <!-- Município Select -->
-        <div class="mb-3" v-if="municipios.length > 0">
-          <label class="form-label small fw-semibold">Município</label>
-          <select v-model="filtros.municipioId" class="form-select form-select-sm">
-            <option value="">Todos os municípios</option>
-            <option v-for="m in municipios" :key="m.codTse || m.id" :value="m.codTse || m.id">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Município</label>
+          <select v-model="filtros.municipioId" @change="aplicarFiltros" class="form-select form-select-sm">
+            <option value="">Todos os municípios (Pernambuco)</option>
+            <option v-for="m in municipiosOrdenados" :key="m.codTse || m.id" :value="m.codTse || m.id">
               {{ m.nome }}
             </option>
           </select>
@@ -38,17 +38,21 @@
 
         <!-- Busca por texto -->
         <div class="mb-3">
-          <label class="form-label small fw-semibold">Termo de Busca</label>
-          <input 
-            type="text" 
-            v-model="filtros.termo" 
-            class="form-control form-control-sm" 
-            placeholder="Nome, código, bairro ou endereço..." 
-          />
+          <label class="form-label small fw-semibold text-secondary">Termo de Busca</label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+            <input 
+              type="text" 
+              v-model="filtros.termo" 
+              @keyup.enter="aplicarFiltros"
+              class="form-control" 
+              placeholder="Nome, código, bairro..." 
+            />
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold d-flex align-items-center justify-content-center gap-2">
-          <i class="bi bi-search"></i> Aplicar Filtro
+        <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm">
+          <i class="bi bi-funnel-fill"></i> Aplicar Filtro
         </button>
       </form>
     </div>
@@ -56,7 +60,7 @@
 </template>
 
 <script setup>
-import { reactive, onMounted, ref } from 'vue'
+import { reactive, onMounted, ref, computed } from 'vue'
 import municipioService from '../services/municipioService'
 
 const emit = defineEmits(['filtrar'])
@@ -70,12 +74,18 @@ const filtros = reactive({
   termo: ''
 })
 
+const municipiosOrdenados = computed(() => {
+  return [...municipios.value]
+    .filter(m => m && m.nome && m.nome.trim() !== '')
+    .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'))
+})
+
 onMounted(async () => {
   try {
     const data = await municipioService.listar()
     municipios.value = data || []
   } catch (e) {
-    // Ignore error if API is not populated yet
+    console.error('Erro ao carregar lista de municípios para filtro:', e)
   }
 })
 

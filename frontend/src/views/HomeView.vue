@@ -35,11 +35,11 @@
             </div>
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="small text-muted">Polos:</span>
-              <span class="badge bg-secondary rounded-pill">{{ polos.length }}</span>
+              <span class="badge bg-success rounded-pill">{{ polos.length }}</span>
             </div>
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="small text-muted">Zonas Eleitorais:</span>
-              <span class="badge bg-dark rounded-pill">{{ zonas.length }}</span>
+              <span class="badge bg-warning text-dark rounded-pill">{{ zonas.length }}</span>
             </div>
           </div>
         </div>
@@ -53,6 +53,7 @@
               :locais="locais" 
               :polos="polos" 
               :zonas="zonas" 
+              :tipoFiltro="tipoFiltro"
               :loading="loading" 
             />
           </div>
@@ -73,10 +74,15 @@ import zonaService from '../services/zonaService'
 const locais = ref([])
 const polos = ref([])
 const zonas = ref([])
+const tipoFiltro = ref('LOCAIS')
 const loading = ref(false)
 
 const carregarDados = async (filtros = {}) => {
   loading.value = true
+  if (filtros.tipo) {
+    tipoFiltro.value = filtros.tipo
+  }
+
   try {
     const params = {}
     if (filtros.municipioId) params.municipioId = filtros.municipioId

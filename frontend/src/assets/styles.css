@@ -46,6 +46,19 @@ body {
   border-radius: var(--radius-lg);
 }
 
+/* Custom Select Dropdown formatting fixes */
+.form-select {
+  border-color: #cbd5e1;
+  font-size: 0.875rem;
+}
+
+.form-select option {
+  padding: 6px 10px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #0f172a;
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

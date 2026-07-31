@@ -44,7 +44,12 @@ public class MunicipioService {
     public List<Zona> listarZonas(Integer codTse) {
         Optional<Municipio> municipioOpt = municipioRepository.findById(codTse);
         if (municipioOpt.isPresent()) {
-            return zonaRepository.findAllByMunicipiosIn(List.of(municipioOpt.get()));
+            Municipio m = municipioOpt.get();
+            List<Zona> zonas = zonaRepository.findByMunicipioSedeOrMunicipiosContaining(m, m);
+            if (zonas.isEmpty()) {
+                zonas = zonaRepository.findAllByMunicipiosIn(List.of(m));
+            }
+            return zonas;
         }
         return List.of();
     }

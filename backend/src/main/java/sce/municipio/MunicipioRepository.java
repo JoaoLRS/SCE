@@ -9,6 +9,7 @@ import java.util.Optional;
 @Repository
 public interface MunicipioRepository extends JpaRepository<Municipio, Integer> {
     Optional<Municipio> findByNome(String nome);
+    Optional<Municipio> findByNomeIgnoreCase(String nome);
     List<Municipio> findByNomeContainingIgnoreCase(String nome);
     List<Municipio> findByPolo_Numero(Integer poloNumero);
 }
